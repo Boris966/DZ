@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HabitForge — Кузница Привычек</title>
+  <meta name="description" content="Фитнес-трекер привычек с социальной ответственностью">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Фоновые частицы -->
+  <div class="particles" id="particles"></div>
+  
+  <!-- Фон с параллакс-эффектом -->
+  <div class="parallax-bg"></div>
+  
+  <!-- Лоадер -->
+  <div class="loader" id="loader">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">Загрузка...</div>
+  </div>
+  
+  <!-- Уведомления -->
+  <div class="notification hidden" id="notification">
+    <div class="notification-icon">💡</div>
+    <div class="notification-text">Сообщение</div>
+  </div>
+  
+  <!-- ДОБАВЛЕНО: Затемняющий оверлей для админ-панели -->
+  <div id="admin-overlay" class="admin-overlay"></div>
+
+  <!-- ДОБАВЛЕНО: Кнопка переключения админ-панели -->
+  <button id="admin-toggle-btn" class="admin-toggle-btn hidden">
+    <i class="fas fa-cog"></i>
+  </button>
+
+  <!-- ДОБАВЛЕНО: Админ-панель -->
+  <div id="admin-panel" class="admin-panel hidden">
+    <div class="admin-header">
+      <h3><i class="fas fa-cog"></i> Панель администратора</h3>
+    </div>
+    
+    <div class="admin-content">
+      <!-- Статистика системы -->
+      <div class="admin-section">
+        <h4><i class="fas fa-chart-bar"></i> Статистика системы</h4>
+        <div class="admin-stats" id="admin-stats">
+          <!-- Статистика будет заполняться динамически -->
+        </div>
+      </div>
+      
+      <!-- Управление балансом пользователей -->
+      <div class="admin-section">
+        <h4><i class="fas fa-wallet"></i> Управление балансом</h4>
+        
+        <div class="admin-input-group">
+          <label>Выберите пользователя:</label>
+          <div class="user-list" id="admin-user-list">
+            <!-- Список пользователей будет заполняться динамически -->
+          </div>
+        </div>
+        
+        <div class="admin-input-group">
+          <label>Email пользователя:</label>
+          <input type="email" id="admin-user-email" class="admin-input" placeholder="email@example.com">
+        </div>
+        
+        <div class="admin-input-group">
+          <label>Сумма:</label>
+          <input type="number" id="admin-amount" class="admin-input" placeholder="100" min="1" max="100000">
+        </div>
+        
+        <div class="admin-input-group">
+          <label>Действие:</label>
+          <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button class="admin-btn success" id="admin-add-balance">
+              <i class="fas fa-plus"></i> Добавить
+            </button>
+            <button class="admin-btn danger" id="admin-subtract-balance">
+              <i class="fas fa-minus"></i> Вычесть
+            </button>
+          </div>
+        </div>
+        
+        <div class="admin-input-group">
+          <label>Установить конкретный баланс:</label>
+          <button class="admin-btn" id="admin-set-balance">
+            <i class="fas fa-gem"></i> Установить
+          </button>
+        </div>
+      </div>
+      
+      <!-- Управление пользователями -->
+      <div class="admin-section">
+        <h4><i class="fas fa-users"></i> Управление пользователями</h4>
+        
+        <div class="admin-input-group">
+          <label>Поиск пользователя:</label>
+          <input type="text" id="admin-search-user" class="admin-input" placeholder="Email или логин">
+          <button class="admin-btn" id="admin-search-btn" style="margin-top: 10px;">
+            <i class="fas fa-search"></i> Найти
+          </button>
+        </div>
+        
+        <div class="admin-input-group">
+          <label>Опасные действия:</label>
+          <button class="admin-btn danger" id="admin-clear-all-data" style="margin-top: 10px;">
+            <i class="fas fa-bomb"></i> Очистить все данные
+          </button>
+        </div>
+      </div>
+      
+      <!-- Окно профиля найденного пользователя -->
+      <div class="admin-section">
+        <h4><i class="fas fa-user"></i> Профиль пользователя</h4>
+        <div id="admin-user-profile" class="admin-user-profile">
+          <!-- Профиль пользователя будет заполняться динамически -->
+        </div>
+      </div>
+      
+      <!-- Экспорт/Импорт данных -->
+      <div class="admin-section">
+        <h4><i class="fas fa-database"></i> Экспорт/Импорт</h4>
+        
+        <div class="admin-input-group">
+          <label>Экспорт данных:</label>
+          <button class="admin-btn" id="admin-export-data">
+            <i class="fas fa-file-export"></i> Экспорт всех данных
+          </button>
+          <button class="admin-btn" id="admin-export-users" style="margin-top: 10px;">
+            <i class="fas fa-users"></i> Экспорт пользователей
+          </button>
+        </div>
+        
+        <div class="admin-input-group">
+          <label for="admin-import-file">Импорт данных:</label>
+          <input type="file" id="admin-import-file" class="admin-input" accept=".json" aria-label="Выберите JSON файл для импорта">
+          <button class="admin-btn" id="admin-import-data" style="margin-top: 10px;">
+            <i class="fas fa-file-import"></i> Импорт данных
+          </button>
+        </div>
+      </div>
+      
+      <!-- Информация о системе -->
+      <div class="admin-section">
+        <h4><i class="fas fa-info-circle"></i> Информация</h4>
+        <div class="admin-warning">
+          <i class="fas fa-exclamation-triangle"></i> Админ-панель доступна только для администраторов
+        </div>
+        <div id="admin-system-info" style="font-size: 12px; color: #bbdefb; margin-top: 10px;">
+          <!-- Информация будет заполняться динамически -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Экран входа/регистрации -->
+  <div id="screen-auth" class="auth-container">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-tab="login">
+          <i class="fas fa-sign-in-alt"></i> Вход
+        </div>
+        <div class="auth-tab" data-tab="register">
+          <i class="fas fa-user-plus"></i> Регистрация
+        </div>
+      </div>
+      
+      <div id="login-form" class="auth-form active">
+        <h2 style="text-align: center; margin-bottom: 30px; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+          Вход в HabitForge
+        </h2>
+        
+        <div id="login-error" class="auth-error"></div>
+        
+        <label for="login-email">
+          <i class="fas fa-envelope"></i> Email
+        </label>
+        <input type="email" id="login-email" placeholder="Ваш email">
+        
+        <label for="login-password">
+          <i class="fas fa-lock"></i> Пароль
+        </label>
+        <input type="password" id="login-password" placeholder="Ваш пароль">
+        
+        <button id="btn-login">
+          <i class="fas fa-sign-in-alt"></i> Войти
+        </button>
+        
+        <p style="text-align: center; margin-top: 20px; color: var(--gray-600); font-size: 14px;">
+          Нет аккаунта? <a href="#" id="switch-to-register" style="color: var(--primary); font-weight: bold; text-decoration: none;">Зарегистрироваться</a>
+        </p>
+      </div>
+      
+      <div id="register-form" class="auth-form">
+        <h2 style="text-align: center; margin-bottom: 30px; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+          Регистрация
+        </h2>
+        
+        <div id="register-error" class="auth-error"></div>
+        <div id="register-success" class="auth-success"></div>
+        
+        <label for="register-username">
+          <i class="fas fa-user"></i> Логин
+        </label>
+        <input type="text" id="register-username" placeholder="Придумайте логин">
+        
+        <label for="register-email">
+          <i class="fas fa-envelope"></i> Email
+        </label>
+        <input type="email" id="register-email" placeholder="Ваш email">
+        
+        <label for="register-password">
+          <i class="fas fa-lock"></i> Пароль (минимум 6 символов)
+        </label>
+        <input type="password" id="register-password" placeholder="Придумайте пароль">
+        
+        <label for="register-confirm-password">
+          <i class="fas fa-lock"></i> Подтвердите пароль
+        </label>
+        <input type="password" id="register-confirm-password" placeholder="Повторите пароль">
+        
+        <button id="btn-register">
+          <i class="fas fa-user-plus"></i> Зарегистрироваться
+        </button>
+        
+        <p style="text-align: center; margin-top: 20px; color: var(--gray-600); font-size: 14px;">
+          Уже есть аккаунт? <a href="#" id="switch-to-login" style="color: var(--primary); font-weight: bold; text-decoration: none;">Войти</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Основной контейнер (показывается после входа) -->
+  <div id="main-container" class="main-container hidden">
+    <!-- Модальное окно недостатка средств -->
+    <div id="insufficient-funds-modal" class="modal-overlay hidden">
+      <div class="modal">
+        <h3 style="color: var(--danger);">
+          <i class="fas fa-exclamation-triangle"></i> Недостаточно средств
+        </h3>
+        <div class="insufficient-funds-content">
+          <div class="insufficient-funds-icon">💰</div>
+          <div class="insufficient-funds-text" id="insufficient-funds-text"></div>
+          <div class="insufficient-funds-details">
+            <p><strong>Текущий баланс:</strong> <span id="current-balance-display">0</span> ₽</p>
+            <p><strong>Требуется:</strong> <span id="required-amount-display">0</span> ₽</p>
+            <p><strong>Недостаточно:</strong> <span id="missing-amount-display">0</span> ₽</p>
+          </div>
+          <p>Обратитесь к администратору для пополнения баланса.</p>
+          <div class="modal-buttons">
+            <button id="btn-cancel-insufficient-funds">
+              <i class="fas fa-check"></i> Понятно
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно подтверждения удаления -->
+    <div id="delete-modal" class="modal-overlay hidden">
+      <div class="modal">
+        <h3>Подтверждение удаления</h3>
+        <p id="delete-modal-text">Уверены ли вы, что хотите прекратить и убрать данный челлендж?</p>
+        <div class="modal-buttons">
+          <button id="btn-confirm-delete" class="danger">
+            <i class="fas fa-trash"></i> Удалить
+          </button>
+          <button id="btn-cancel-delete">
+            <i class="fas fa-times"></i> Отмена
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно справки -->
+    <div id="help-modal" class="modal-overlay hidden">
+      <div class="modal">
+        <h3><i class="fas fa-book"></i> Справка по HabitForge</h3>
+        <div class="help-content">
+          <!-- Содержимое справки будет загружаться динамически -->
+        </div>
+        <button id="btn-close-help">
+          <i class="fas fa-times"></i> Закрыть справку
+        </button>
+      </div>
+    </div>
+
+    <!-- Модальное окно изменения логина -->
+    <div id="change-login-modal" class="modal-overlay hidden">
+      <div class="modal">
+        <h3><i class="fas fa-edit"></i> Изменение логина</h3>
+        <div id="change-login-content">
+          <!-- Контент будет динамически меняться -->
+        </div>
+        <div class="modal-buttons">
+          <button id="btn-save-login" class="success">
+            <i class="fas fa-save"></i> Сохранить
+          </button>
+          <button id="btn-cancel-login">
+            <i class="fas fa-times"></i> Отмена
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно подтверждения вступления в общий челлендж -->
+    <div id="join-group-challenge-modal" class="modal-overlay hidden">
+      <div class="modal">
+        <h3><i class="fas fa-users"></i> Вступление в общий челлендж</h3>
+        <p id="join-group-challenge-text">
+          Для участия в общем челлендже требуется вступительный взнос <strong>500 ₽</strong>.<br><br>
+          Эти деньги будут добавлены в общий призовой фонд.<br>
+          Базовый призовой фонд: <strong>1500 ₽</strong>.<br><br>
+          Все участники выполняют один и тот же челлендж.<br>
+          Победитель (успешно завершивший) получает ВЕСЬ призовой фонд!<br><br>
+          Максимум участников: <strong>10 человек</strong>.
+        </p>
+        <div class="modal-buttons">
+          <button id="btn-confirm-join-group" class="success">
+            <i class="fas fa-wallet"></i> Вступить за 500 ₽
+          </button>
+          <button id="btn-cancel-join-group">
+            <i class="fas fa-times"></i> Отмена
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ИСПРАВЛЕНО: Баланс перемещён в фиксированную позицию -->
+    <div class="balance-header" id="balance-header">
+      <i class="fas fa-wallet"></i>
+      Баланс: <span id="balance-amount">0</span> ₽
+    </div>
+
+    <header>
+      <h1><i class="fas fa-fire"></i> HabitForge</h1>
+      <p style="font-size: 1.1rem; color: var(--gray-600); margin-top: 0.5rem; animation: fadeIn 1.5s 0.5s both;">
+        Фитнес-трекер привычек с социальной ответственностью
+      </p>
+    </header>
+
+    <!-- Экран: Нет активного челленджа -->
+    <div id="screen-start" class="card">
+      <h2>Начните фитнес-челлендж!</h2>
+      <p>Выберите упражнение, задайте план — и придерживайтесь его!</p>
+      <button id="btn-new">
+        <i class="fas fa-plus"></i> Новый челлендж
+      </button>
+      <button id="btn-view-challenges">
+        <i class="fas fa-list"></i> Список челленджей
+      </button>
+      <button id="btn-profile" class="warning">
+        <i class="fas fa-user"></i> Личный кабинет
+      </button>
+      <button id="btn-help">
+        <i class="fas fa-question-circle"></i> Справка
+      </button>
+    </div>
+
+    <!-- Экран: Личный кабинет -->
+    <div id="screen-profile" class="card hidden">
+      <div class="profile-header">
+        <div class="profile-title">
+          <i class="fas fa-user"></i> Личный кабинет
+        </div>
+        <div class="profile-actions">
+          <button id="btn-back-from-profile" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Назад
+          </button>
+        </div>
+      </div>
+      
+      <!-- Информация о пользователе и кнопка выхода -->
+      <div class="profile-user-info">
+        <div class="profile-user-email" id="profile-user-email-display"></div>
+        <button id="btn-profile-logout" class="profile-logout-btn">
+          <i class="fas fa-sign-out-alt"></i> Выйти
+        </button>
+      </div>
+      
+      <div class="profile-container">
+        <!-- Аватар - теперь вся область кликабельна -->
+        <div class="avatar-container" id="avatar-container">
+          <div id="avatar-placeholder" class="avatar-placeholder">
+            <i class="fas fa-user"></i>
+          </div>
+          <img id="avatar-image" class="avatar hidden" src="" alt="Аватар">
+          <button id="btn-avatar" class="avatar-btn">
+            <i class="fas fa-camera"></i>
+          </button>
+        </div>
+        
+        <!-- Скрытое поле для загрузки аватарки -->
+        <input type="file" id="avatar-input" class="hidden" accept="image/*" aria-label="Загрузить аватар">
+        
+        <!-- Отображение логина под аватаркой с кнопкой изменения -->
+        <div class="user-login-display" id="user-login-display"></div>
+        
+        <!-- ДОБАВЛЕНО: Переключатель темы -->
+        <div class="theme-toggle">
+          <h3><i class="fas fa-palette"></i> Внешний вид</h3>
+          <p style="color: var(--gray-600); margin-bottom: 0.75rem;">Выберите тему оформления сайта:</p>
+          <div class="theme-options">
+            <div class="theme-option light active" data-theme="light">
+              <i class="fas fa-sun"></i>
+              <div class="theme-option-text">Светлая тема</div>
+            </div>
+            <div class="theme-option dark" data-theme="dark">
+              <i class="fas fa-moon"></i>
+              <div class="theme-option-text">Тёмная тема</div>
+            </div>
+          </div>
+          <p style="color: var(--gray-500); font-size: 0.85rem; margin-top: 0.75rem;">
+            <i class="fas fa-info-circle"></i> Настройки темы сохраняются автоматически
+          </p>
+        </div>
+        
+        <!-- ИНФОРМАЦИЯ О БАЛАНСЕ (без возможности пополнения) -->
+        <div class="balance-info">
+          <h4><i class="fas fa-wallet"></i> Ваш баланс</h4>
+          <div class="stat-number" id="profile-balance-amount">0</div>
+          <div class="stat-label">доступно для ставок</div>
+          <div class="balance-info-text">
+            <i class="fas fa-exclamation-triangle"></i> Баланс пополняется только администратором. <br>
+            Для пополнения обратитесь к администратору.
+          </div>
+        </div>
+        
+        <h3>Ваша статистика</h3>
+        
+        <!-- Общая статистика -->
+        <div class="total-stat">
+          <div class="stat-number" id="total-challenges">0</div>
+          <div class="stat-label">Всего челленджей</div>
+        </div>
+        
+        <!-- Сетка статистики -->
+        <div class="stats-grid">
+          <div class="stat-card success">
+            <div class="stat-number" id="completed-challenges">0</div>
+            <div class="stat-label">Выполнено</div>
+          </div>
+          
+          <div class="stat-card failed">
+            <div class="stat-number" id="failed-challenges">0</div>
+            <div class="stat-label">Срывов</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-number" id="active-challenges">0</div>
+            <div class="stat-label">В процессе</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-number" id="total-days">0</div>
+            <div class="stat-label">Всего дней</div>
+          </div>
+        </div>
+        
+        <!-- Процент успешности -->
+        <div class="success-rate">
+          <div class="stat-number" id="success-rate">0%</div>
+          <div class="stat-label">Общая успешность</div>
+        </div>
+        
+        <!-- Детальная статистика -->
+        <div style="text-align: left; margin-top: 30px;">
+          <h4><i class="fas fa-chart-bar"></i> Детальная статистика:</h4>
+          <p>✅ <strong>Выполнено:</strong> <span id="total-completed-days">0</span> дней</p>
+          <p>❌ <strong>Пропущено:</strong> <span id="total-skipped-days">0</span> дней</p>
+          <p>💰 <strong>Всего ставок:</strong> <span id="total-bets">0</span> ₽</p>
+          <p>🎯 <strong>Средняя ставка:</strong> <span id="average-bet">0</span> ₽</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Экран: Создание челленджа -->
+    <div id="screen-create" class="card hidden">
+      <h2>Создайте фитнес-цель</h2>
+      
+      <p id="challenge-limit-warning" style="color: var(--danger); margin-bottom: 20px; display: none;">
+        <i class="fas fa-exclamation-triangle"></i> Достигнут лимит в 5 активных челленджей. Завершите один из текущих или создайте новый после завершения.
+      </p>
+      
+      <label for="exercise-select">
+        <i class="fas fa-dumbbell"></i> Упражнение
+      </label>
+      <select id="exercise-select">
+        <option value="Отжимания">Отжимания</option>
+        <option value="Подтягивания">Подтягивания</option>
+        <option value="Приседания">Приседания</option>
+        <option value="Планка">Планка</option>
+        <option value="Бег">Бег</option>
+        <option value="Ходьба">Ходьба</option>
+        <option value="Пресс">Пресс (скручивания)</option>
+      </select>
+
+      <!-- ИЗМЕНЕНО: Информация об упражнении - только оранжевая табличка с советами -->
+      <div id="exercise-info" class="exercise-info">
+        <!-- Информация будет заполняться динамически -->
+      </div>
+
+      <!-- ИЗМЕНЕНО: Добавлены лимиты для каждого поля -->
+      <label for="reps-input" id="reps-label">
+        <i class="fas fa-redo"></i> Повторений в подходе
+      </label>
+      <input type="number" id="reps-input" placeholder="Например: 15" min="1" max="30" value="15">
+      <p style="color: var(--gray-500); font-size: 14px; margin-top: -4px; margin-bottom: 15px;">
+        <span id="reps-limit-info">Лимит: 1-30</span>
+      </p>
+
+      <label for="sets-input" id="sets-label">
+        <i class="fas fa-layer-group"></i> Подходов за тренировку
+      </label>
+      <input type="number" id="sets-input" placeholder="Например: 3" min="1" max="15" value="3">
+      <p style="color: var(--gray-500); font-size: 14px; margin-top: -4px; margin-bottom: 15px;">
+        <span id="sets-limit-info">Лимит: 1-15</span>
+      </p>
+
+      <label for="days-input" id="days-label">
+        <i class="fas fa-calendar-alt"></i> Тренировок в неделю
+      </label>
+      <input type="number" id="days-input" placeholder="Например: 3" min="3" max="6" value="3">
+      <p style="color: var(--gray-500); font-size: 14px; margin-top: -4px; margin-bottom: 15px;">
+        <span id="days-limit-info">Лимит: 3-6</span>
+        <span id="skip-limit-info" style="display: block; margin-top: 8px; font-weight: 600; color: var(--warning);">
+          <i class="fas fa-exclamation-circle"></i> Допустимо пропусков: 4
+        </span>
+      </p>
+
+      <!-- ИЗМЕНЕНО: Добавлен лимит на ставку 500-1500 -->
+      <label for="bet-input">
+        <i class="fas fa-coins"></i> Ваша ставка (₽)
+      </label>
+      <input type="number" id="bet-input" placeholder="Введите сумму от 500 до 1500" min="500" max="1500" value="500">
+      <p style="color: var(--gray-500); font-size: 14px; margin-top: -4px; margin-bottom: 15px;">
+        <span id="bet-limit-info">Лимит: 500-1500 ₽</span>
+      </p>
+      
+      <!-- ДОБАВЛЕНО: Сообщение о превышении лимита ставки -->
+      <div id="bet-limit-warning" style="color: var(--danger); padding: 12px; background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.1)); border-radius: var(--radius); margin: 12px 0; display: none; backdrop-filter: blur(10px); border-left: 5px solid var(--danger);">
+        <i class="fas fa-exclamation-triangle"></i> Максимальная ставка: 1500 ₽. Значение автоматически скорректировано.
+      </div>
+
+      <!-- ДОБАВЛЕНО: Индикатор достаточности средств -->
+      <div id="funds-indicator" style="margin: 12px 0; padding: 12px; border-radius: var(--radius); font-size: 14px; display: none; backdrop-filter: blur(10px);">
+        <!-- Контент будет динамически меняться -->
+      </div>
+
+      <label for="mode-select">
+        <i class="fas fa-hand-holding-heart"></i> Что происходит при срыве?
+      </label>
+      <select id="mode-select">
+        <option value="charity">На благотворительность</option>
+        <option value="pot">В общий котёл (розыгрыш)</option>
+      </select>
+
+      <button id="btn-create-confirm" class="success">
+        <i class="fas fa-play"></i> Начать челлендж
+      </button>
+      <button id="btn-create-cancel">
+        <i class="fas fa-times"></i> Отмена
+      </button>
+    </div>
+
+    <!-- Экран: Активный челлендж -->
+    <div id="screen-active" class="card hidden">
+      <h2 id="active-habit-title"></h2>
+      <p style="font-size: 1.1rem;">Ставка: <strong id="active-bet"></strong> ₽</p>
+      <p style="font-size: 1.1rem;">Режим: <span id="active-mode"></span></p>
+      
+      <!-- Индикатор пропусков -->
+      <div id="skip-indicator" class="skip-indicator">
+        <div>
+          <span class="skip-count">Пропущено: <span id="skip-current">0</span></span>
+          <span class="skip-limit">из <span id="skip-max">4</span> допустимо</span>
+        </div>
+        <div id="skip-warning" style="color: var(--danger); font-weight: 800; display: none;">
+          <i class="fas fa-exclamation-triangle"></i> Лимит пропусков!
+        </div>
+      </div>
+      
+      <div style="font-size: 1.1rem; margin: 1.5rem 0;">Дней выполнено: <span id="days-done">0</span> / <span id="days-total">7</span></div>
+      <div class="progress">
+        <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+      </div>
+
+      <h3>Отметка выполнения на сегодня</h3>
+      <div class="btn-group">
+        <button id="btn-mark-done" class="success">
+          <i class="fas fa-check"></i> Выполнил
+        </button>
+        <button id="btn-mark-skipped" class="danger">
+          <i class="fas fa-times"></i> Пропустил
+        </button>
+      </div>
+      
+      <div id="skip-limit-reached-warning" style="color: var(--danger); padding: 12px; background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.1)); border-radius: var(--radius); margin: 1.5rem 0; display: none; border-left: 5px solid var(--danger); backdrop-filter: blur(10px);">
+        <i class="fas fa-exclamation-triangle"></i> Вы достигли лимита пропусков! Следующий пропуск приведёт к срыву челленджа.
+      </div>
+
+      <h3>История выполнения</h3>
+      <div id="history-list" class="history-list">
+        <!-- История будет добавляться динамически -->
+      </div>
+
+      <button id="btn-view-all-challenges">
+        <i class="fas fa-list"></i> К списку челленджей
+      </button>
+      <button id="btn-give-up" class="danger">
+        <i class="fas fa-skull"></i> Сдаться (полный срыв)
+      </button>
+    </div>
+
+    <!-- Экран: Список всех челленджей -->
+    <div id="screen-challenges" class="card hidden">
+      <!-- ДОБАВЛЕНО: Кнопка общего челленджа -->
+      <button id="btn-group-challenge" class="group-challenge-btn">
+        <i class="fas fa-users"></i> Общий челлендж недели
+      </button>
+      
+      <h2><i class="fas fa-list"></i> Все челленджи</h2>
+      <p style="font-size: 1.05rem;">Максимум 5 активных челленджей одновременно</p>
+      
+      <!-- Кнопки фильтрации -->
+      <div class="filter-buttons">
+        <div class="filter-btn filter-btn-all active" data-filter="all">
+          <i class="fas fa-list"></i> Все челленджи
+        </div>
+        <div class="filter-btn filter-btn-active" data-filter="active">
+          <i class="fas fa-fire"></i> В процессе
+        </div>
+        <div class="filter-btn filter-btn-completed" data-filter="completed">
+          <i class="fas fa-check"></i> Выполнено
+        </div>
+        <div class="filter-btn filter-btn-failed" data-filter="failed">
+          <i class="fas fa-skull"></i> Срыв
+        </div>
+      </div>
+      
+      <!-- Информация о текущем месяце (только для Выполнено и Срыв) -->
+      <div id="current-month-info" class="current-month-info hidden">
+        <!-- Текст будет добавляться динамически -->
+      </div>
+      
+      <div id="challenges-list" class="challenge-list">
+        <!-- Список челленджей будет добавляться динамически -->
+      </div>
+      
+      <!-- Пагинация -->
+      <div id="pagination" class="pagination hidden">
+        <!-- Кнопки страниц будут добавляться динамически -->
+      </div>
+      
+      <!-- Информация о странице -->
+      <div id="page-info" class="page-info hidden"></div>
+      
+      <button id="btn-add-new-challenge">
+        <i class="fas fa-plus"></i> Создать новый челлендж
+      </button>
+      <button id="btn-back-from-challenges">
+        <i class="fas fa-arrow-left"></i> Назад
+      </button>
+    </div>
+
+    <!-- Экран: Общий челлендж -->
+    <div id="screen-group-challenge" class="card hidden">
+      <div class="group-challenge-header">
+        <h2><i class="fas fa-users"></i> Общий челлендж недели</h2>
+        <div class="group-challenge-timer">
+          <i class="fas fa-clock"></i> Осталось: <span id="group-challenge-timer">6 дней 23 часа</span>
+        </div>
+      </div>
+      
+      <div class="prize-pool">
+        <div class="prize-pool-label">ПРИЗОВОЙ ФОНД</div>
+        <div class="prize-pool-amount" id="group-prize-amount">2000 ₽</div>
+        <div class="prize-pool-label">Базовый приз: 1500 ₽ + взносы участников</div>
+      </div>
+      
+      <div class="participant-count">
+        <div class="participant-count-number" id="participant-count">3</div>
+        <div class="participant-count-label">участников</div>
+      </div>
+      
+      <h3><i class="fas fa-bullseye"></i> Челлендж недели</h3>
+      <div class="group-challenge-prize">
+        <div id="group-challenge-title" style="font-size: 1.2rem; font-weight: 800; margin-bottom: 15px;">Отжимания: 3 подхода по 15 раз, 4 раза в неделю</div>
+        <div style="color: var(--gray-600); margin-bottom: 15px;">
+          Лимит пропусков: <span id="group-max-skips">3</span> | Дней выполнено: <span id="group-days-done">0</span>/7
+        </div>
+        <div class="progress">
+          <div class="progress-bar" id="group-progress-bar" style="width: 0%"></div>
+        </div>
+      </div>
+      
+      <!-- Если пользователь уже участвует -->
+      <div id="group-challenge-already-joined" class="group-challenge-already-joined hidden">
+        <i class="fas fa-check"></i> Вы участвуете в этом челлендже! Следите за своим прогрессом ниже.
+      </div>
+      
+      <!-- ДОБАВЛЕНО: Сообщение о достижении лимита участников -->
+      <div id="group-challenge-limit-reached" class="group-challenge-already-joined hidden" style="background: linear-gradient(135deg, rgba(255, 243, 224, 0.9), rgba(255, 235, 204, 0.9)); border-left: 5px solid var(--warning); color: #e65100;">
+        <i class="fas fa-exclamation-triangle"></i> Достигнут лимит участников (10). Вы не можете присоединиться к этому челленджу.
+      </div>
+      
+      <!-- Кнопка вступления -->
+      <button id="btn-join-group-challenge" class="group-challenge-join-btn">
+        <i class="fas fa-wallet"></i> Присоединиться за 500 ₽
+      </button>
+      
+      <div class="group-challenge-rules">
+        <h4><i class="fas fa-clipboard-list"></i> Правила общего челленджа:</h4>
+        <ul>
+          <li>Челлендж меняется каждую неделю</li>
+          <li>Начинается каждый понедельник в 7:00</li>
+          <li>Заканчивается в воскресенье в 23:00</li>
+          <li>Вступительный взнос: 500 ₽ (добавляется в призовой фонд)</li>
+          <li>Базовый приз: 1500 ₽</li>
+          <li>Максимум участников: 10 человек</li>
+          <li>Все участники выполняют одинаковый челлендж</li>
+          <li>Победитель (успешно завершивший) получает ВЕСЬ призовой фонд!</li>
+          <li>Если несколько участников завершат успешно, фонд делится поровну</li>
+          <li>Если никто не завершит, призовой фонд переходит на следующую неделю</li>
+        </ul>
+      </div>
+      
+      <h3><i class="fas fa-users"></i> Участники</h3>
+      <div id="group-challenge-participants" class="group-challenge-participants">
+        <!-- Список участников будет добавляться динамически -->
+      </div>
+      
+      <!-- Прогресс текущего пользователя (если участвует) -->
+      <div id="user-group-progress" class="hidden">
+        <h3><i class="fas fa-chart-line"></i> Ваш прогресс</h3>
+        <div class="skip-indicator">
+          <div>
+            <span class="skip-count">Пропущено: <span id="user-group-skips">0</span></span>
+            <span class="skip-limit">из <span id="user-group-max-skips">3</span> допустимо</span>
+          </div>
+          <div id="user-group-skip-warning" style="color: var(--danger); font-weight: 800; display: none;">
+            <i class="fas fa-exclamation-triangle"></i> Лимит пропусков!
+          </div>
+        </div>
+        
+        <div style="font-size: 1.1rem; margin: 1.5rem 0;">Дней выполнено: <span id="user-group-days-done">0</span> / 7</div>
+        <div class="progress">
+          <div class="progress-bar" id="user-group-progress-bar" style="width: 0%"></div>
+        </div>
+        
+        <h3>Отметка выполнения на сегодня</h3>
+        <div class="btn-group">
+          <button id="btn-mark-group-done" class="success">
+            <i class="fas fa-check"></i> Выполнил
+          </button>
+          <button id="btn-mark-group-skipped" class="danger">
+            <i class="fas fa-times"></i> Пропустил
+          </button>
+        </div>
+        
+        <h3>История выполнения</h3>
+        <div id="group-history-list" class="history-list">
+          <!-- История будет добавляться динамически -->
+        </div>
+      </div>
+      
+      <button id="btn-back-from-group-challenge" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Назад к списку челленджей
+      </button>
+    </div>
+
+    <!-- Экран: Итог -->
+    <div id="screen-result" class="card hidden">
+      <div class="result-icon" id="result-icon">🎉</div>
+      <h2 id="result-title"></h2>
+      <p id="result-text" style="font-size: 1.1rem; margin-bottom: 2rem;"></p>
+      
+      <h3>Итоговая статистика</h3>
+      <div id="result-stats" class="result-stats"></div>
+      
+      <button id="btn-new-again">
+        <i class="fas fa-plus"></i> Начать новый челлендж
+      </button>
+      <button id="btn-to-challenges">
+        <i class="fas fa-list"></i> К списку челленджей
+      </button>
+    </div>
+
+    <footer>
+      <p>
+        <i class="fas fa-shield-alt"></i> Все данные хранятся только на этом устройстве.
+        <br>
+        <small style="color: var(--gray-500);">HabitForge v3.0 • Сделано с ❤️ для ваших привычек</small>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Включить бэкенд API (MySQL): true. Только localStorage: false или не задано -->
+  <script>
+    window.USE_API = false;
+    window.API_BASE = 'http://localhost:3000/api';
+  </script>
+  <script src="app.js"></script>
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+  <script src="admin.js"></script>
+  <script src="theme.js"></script>
+  <script src="data.js"></script>
+</body>
+</html>
